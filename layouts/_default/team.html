@@ -1,6 +1,15 @@
+{{ define "team-row" }}
+    <div data-rgrid style="display:grid; grid-template-columns:minmax(160px,3fr) minmax(180px,4fr) minmax(200px,5fr) auto; gap:20px; align-items:baseline; padding:20px 0; border-bottom:1px solid var(--line)">
+      <div style="font-family:var(--font-display); font-size:18px; font-weight:500">{{ .Title }}</div>
+      <div style="font-family:var(--font-mono); font-size:12px; color:var(--muted)">{{ .Params.role }}</div>
+      <div style="font-size:13.5px; color:var(--body2)">{{ with .Params.topic }}<div style="font-style:italic; margin-bottom:4px">{{ . }}</div>{{ end }}{{ .Params.skills }}</div>
+      {{ with .Params.link }}<a href="{{ . }}" style="font-size:12.5px; white-space:nowrap">↗</a>{{ else }}<span aria-hidden="true" style="font-size:12.5px; visibility:hidden">↗</span>{{ end }}
+    </div>
+{{ end }}
 {{ define "main" }}
 {{ $chairs := where .Pages "Params.group" "chair" }}
 {{ $members := where .Pages "Params.group" "member" }}
+{{ $recruits := where .Pages "Params.group" "recruit" }}
 <section style="max-width:1160px; margin:0 auto; padding:72px 32px 0">
   <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.14em; color:var(--faint); text-transform:uppercase; margin-bottom:14px">{{ partial "bi.html" (dict "en" "The people" "fr" "Les personnes") }}</div>
   <h1 style="font-family:var(--font-display); font-weight:500; font-size:clamp(30px,3.6vw,44px); margin:0 0 16px">{{ .Title }}</h1>
@@ -22,16 +31,17 @@
 <section style="max-width:1160px; margin:0 auto; padding:56px 32px 0">
   <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.14em; color:var(--faint); text-transform:uppercase; margin-bottom:8px">{{ partial "bi.html" (dict "en" "Members" "fr" "Membres") }}</div>
   <div style="display:flex; flex-direction:column">
-    {{ range $members.ByWeight }}
-    <div data-rgrid style="display:grid; grid-template-columns:minmax(160px,3fr) minmax(180px,4fr) minmax(200px,5fr) auto; gap:20px; align-items:baseline; padding:20px 0; border-bottom:1px solid var(--line)">
-      <div style="font-family:var(--font-display); font-size:18px; font-weight:500">{{ .Title }}</div>
-      <div style="font-family:var(--font-mono); font-size:12px; color:var(--muted)">{{ .Params.role }}</div>
-      <div style="font-size:13.5px; color:var(--body2)">{{ .Params.skills }}</div>
-      <a href="{{ .Params.link }}" style="font-size:12.5px; white-space:nowrap">↗</a>
-    </div>
-    {{ end }}
+    {{ range $members.ByWeight }}{{ template "team-row" . }}{{ end }}
   </div>
 </section>
+{{ with $recruits }}
+<section style="max-width:1160px; margin:0 auto; padding:56px 32px 0">
+  <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.14em; color:var(--faint); text-transform:uppercase; margin-bottom:8px">{{ partial "bi.html" (dict "en" "PhD students &amp; postdocs" "fr" "Doctorants et post-doctorants") }}</div>
+  <div style="display:flex; flex-direction:column">
+    {{ range .ByWeight }}{{ template "team-row" . }}{{ end }}
+  </div>
+</section>
+{{ end }}
 <section style="max-width:1160px; margin:0 auto; padding:56px 32px 0">
   <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:40px">
     <div>
