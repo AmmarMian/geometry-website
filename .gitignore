@@ -3,6 +3,9 @@
 /resources/
 .hugo_build.lock
 
+# Generated from publications.bib by scripts/build-publications.py
+/data/publications.json
+
 # OS cruft
 .DS_Store
 

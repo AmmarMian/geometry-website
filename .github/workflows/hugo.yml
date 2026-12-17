@@ -35,6 +35,8 @@ jobs:
         uses: actions/configure-pages@v5
         with:
           enablement: true
+      - name: Generate publication list from publications.bib
+        run: python3 scripts/build-publications.py
       - name: Build with Hugo
         run: |
           hugo \

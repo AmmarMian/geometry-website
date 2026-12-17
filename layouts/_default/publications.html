@@ -1,15 +1,60 @@
+{{ define "pub-heading" }}
+<span class="pub-title">{{ .title }}</span>
+<span style="display:block; font-size:14px; line-height:1.6; color:var(--body2); margin-top:6px">{{ .authors }}</span>
+{{ with .venue }}<span style="display:block; font-size:14px; line-height:1.6; color:var(--muted); font-style:italic">{{ . }}</span>{{ end }}
+{{ end }}
 {{ define "main" }}
+<style>
+  .pub-title { display:block; font-family:var(--font-display); font-size:17px; font-weight:500; line-height:1.4; }
+  .pub summary { position:relative; padding-right:32px; cursor:pointer; list-style:none; }
+  .pub summary::-webkit-details-marker { display:none; }
+  .pub summary::after { content:"+"; position:absolute; right:4px; top:0; font-family:var(--font-mono); font-size:18px; color:var(--accent); }
+  .pub[open] summary::after { content:"−"; }
+  .pub summary:hover .pub-title { color:var(--accent); }
+  .pub-panel { margin-top:16px; padding-left:18px; border-left:2px solid var(--accent-line); font-size:14.5px; line-height:1.7; color:var(--body); }
+  .pub-label { font-family:var(--font-mono); font-size:11.5px; letter-spacing:0.08em; text-transform:uppercase; color:var(--muted); margin-bottom:4px; }
+  .pub-export { border:1px solid var(--line2); border-radius:6px; padding:4px 10px; text-decoration:none; }
+  .pub-export:hover { border-color:var(--accent); }
+</style>
 <section style="max-width:860px; margin:0 auto; padding:72px 32px 0">
   <div style="font-family:var(--font-mono); font-size:12px; letter-spacing:0.14em; color:var(--faint); text-transform:uppercase; margin-bottom:14px">{{ partial "bi.html" (dict "en" "Output" "fr" "Production") }}</div>
   <h1 style="font-family:var(--font-display); font-weight:500; font-size:clamp(30px,3.6vw,44px); margin:0 0 16px">{{ .Title }}</h1>
   <p style="font-size:16px; line-height:1.7; color:var(--body2); max-width:62ch; margin:0">{{ .Params.intro }}</p>
 </section>
-{{ if .Pages }}
-<section style="max-width:860px; margin:0 auto; padding:48px 32px 0; display:flex; flex-direction:column">
-  {{ range .Pages }}
-  <div style="padding:22px 0; border-top:1px solid var(--line)">
-    <div style="font-family:var(--font-display); font-size:17px; font-weight:500">{{ .Title }}</div>
-    <div style="font-size:14px; line-height:1.6; color:var(--body2); margin-top:6px" class="prose-p18">{{ .Content }}</div>
+{{/* data/publications.json is generated from publications.bib by scripts/build-publications.py */}}
+{{ $years := slice }}
+{{ with site.Data.publications }}{{ $years = .years }}{{ end }}
+{{ if $years }}
+<section style="max-width:860px; margin:0 auto; padding:48px 32px 0; display:flex; flex-direction:column; gap:40px">
+  {{ range $years }}
+  <div>
+    <h2 style="font-family:var(--font-mono); font-size:13px; font-weight:500; color:var(--accent); margin:0 0 14px">{{ .year }}</h2>
+    {{ range .items }}
+    <div id="{{ .key }}" style="padding:22px 0; border-top:1px solid var(--line); scroll-margin-top:96px">
+      {{ if or .abstract .keywords }}
+      <details class="pub">
+        <summary>{{ template "pub-heading" . }}</summary>
+        <div class="pub-panel">
+          {{ with .abstract }}
+          <div class="pub-label">{{ partial "bi.html" (dict "en" "Abstract" "fr" "Résumé") }}</div>
+          <p style="margin:0 0 18px">{{ . }}</p>
+          {{ end }}
+          {{ with .keywords }}
+          <div class="pub-label">{{ partial "bi.html" (dict "en" "Keywords" "fr" "Mots-clés") }}</div>
+          <div>{{ delimit . " · " }}</div>
+          {{ end }}
+        </div>
+      </details>
+      {{ else }}
+      {{ template "pub-heading" . }}
+      {{ end }}
+      <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:12px; font-family:var(--font-mono); font-size:12.5px">
+        {{ range .links }}<a href="{{ .url }}">{{ if eq .label "Link" }}{{ partial "bi.html" (dict "en" "Link" "fr" "Lien") }}{{ else }}{{ .label }}{{ end }}</a>{{ end }}
+        {{/* The .bib file is embedded in the link, so the download needs no JavaScript. */}}
+        <a class="pub-export" download="{{ .filename }}" href="{{ printf "data:application/x-bibtex;charset=utf-8,%s" (replace (urlquery .bibtex) "+" "%20") | safeURL }}">{{ partial "bi.html" (dict "en" "Export BibTeX" "fr" "Exporter BibTeX") }}</a>
+      </div>
+    </div>
+    {{ end }}
   </div>
   {{ end }}
 </section>
@@ -21,7 +66,9 @@
   </div>
 </section>
 {{ end }}
+{{ with .Params.note }}
 <section style="max-width:860px; margin:0 auto; padding:40px 32px 0">
-  <div style="font-size:13px; color:var(--faint)">{{ .Params.note }}</div>
+  <div style="font-size:13px; color:var(--faint)">{{ . }}</div>
 </section>
+{{ end }}
 {{ end }}

@@ -56,7 +56,7 @@ them automatically by filename. English is served at the plain URL
 | Team | `content/team/*.en.md` | `group: chair` (with `affil` + bio in the body) or `group: member` (with `role`, `skills`). `weight` sets display order. Collaboration lists are front matter on `content/team/_index.en.md`. |
 | News | `content/news/*.en.md` | Front matter: `date` (real date, controls sort order), `date_label` (display text, e.g. "Jul 2026"). Body = the item text. Add a new file to add a news item. |
 | Positions | `content/positions/*.en.md` | Front matter: `role_kind`, `dates`, `tag`, `loc`. Body = description. To open a role, add a new markdown file with those fields — it appears on the page automatically (unless `draft: true`). |
-| Publications | `content/publications/_index.en.md` | Currently just `intro` / `empty` / `note` front matter. Once there are real publications, add `content/publications/<slug>.en.md` files the same way as news. |
+| Publications | `publications.bib` (repo root) | One BibTeX file shared by both languages, see "Adding a publication" below. Page text (`intro` / `empty`, optional `note`) is in `content/publications/_index.en.md` / `.fr.md`. |
 | Internal area | `content/internal/_index.en.md` | `areas` front matter list (the placeholder cards) + `note`. Each card's link is `url_b64` — base64, not plaintext (see below). Password is in `data/site.yaml`, see §4. |
 
 Site-wide **configuration** (not editorial content) stays in `data/site.yaml`:
@@ -65,6 +65,38 @@ settings, and the internal-area password hash.
 
 A little `<em>…</em>` or `<strong>…</strong>` inside markdown text is fine —
 raw HTML passthrough is enabled.
+
+### Adding a publication
+
+Paste its BibTeX entry (from HAL, Google Scholar, the publisher...) into
+`publications.bib` and push to `main`. That's all: the deploy workflow updates
+the EN and FR pages, grouped by year, newest first.
+
+```bibtex
+@article{mian2027example,
+  title   = {Paper title},
+  author  = {Mian, Ammar and Ginolhac, Guillaume},
+  journal = {Journal name},
+  year    = {2027},
+  month   = mar,
+  doi     = {10.1234/example},
+  code    = {https://github.com/...}
+}
+```
+
+`title`, `author` and `year` are required. Links are made from `doi`, `pdf`,
+`url`, `code`, `hal_id` and `eprint` (arXiv). With an `abstract` and/or
+`keywords` (separated by `;` or `,`), the entry becomes clickable and unfolds to
+show them. HAL's BibTeX export leaves the abstract out: copy it in by hand as
+`abstract = {...}`. Every entry gets an "Export BibTeX" button. An invalid entry stops the deploy
+with a message giving its line number; the live site stays as it was.
+
+To preview locally, regenerate the list (needs Python 3, no packages) after each
+change to the `.bib` file:
+
+```bash
+python3 scripts/build-publications.py && hugo server
+```
 
 ### Look & feel (in `data/site.yaml`)
 
@@ -157,6 +189,8 @@ The site loads three fonts, three.js and anime.js from public CDNs. To self-host
 ```
 hugo.toml                 site config (baseURL, [languages] en/fr)
 data/site.yaml             site-wide config: nav, footer, hero, look, partner logos, password hash
+publications.bib           all publications (BibTeX)
+scripts/build-publications.py   publications.bib → data/publications.json (generated, not committed)
 content/                   editorial content — *.en.md / *.fr.md pairs, one section per content type
 layouts/
   _default/baseof.html      page shell
