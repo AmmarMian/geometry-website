@@ -6,6 +6,9 @@
 # Generated from publications.bib by scripts/build-publications.py
 /data/publications.json
 
+# Deployment settings (see .env.example)
+/.env
+
 # OS cruft
 .DS_Store
 

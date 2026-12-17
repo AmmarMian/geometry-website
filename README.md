@@ -37,6 +37,20 @@ Upload the **contents of `public/`** to any static host:
 
 No server, database or VPS is required.
 
+### Deploy to the production server
+
+Pushing to `main` only updates GitHub Pages. To update the production server over
+SSH, copy `.env.example` to `.env` (not committed), fill in the server, path and
+public URL once, then run:
+
+```bash
+scripts/deploy.sh --dry-run   # build and list the files, upload nothing
+scripts/deploy.sh             # build and upload
+```
+
+It builds the files on your disk, so pull or commit first. Uploading never deletes:
+pages removed from the site must be deleted on the server by hand.
+
 > If the site is served from a sub-path (e.g. `https://lab.fr/geometry/`),
 > set `baseURL = "https://lab.fr/geometry/"` in `hugo.toml` so links resolve.
 
